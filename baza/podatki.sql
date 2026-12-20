@@ -1,0 +1,1 @@
+-- [1] Zacetni podatki; [2] doda primere strank in narocil za [3]
