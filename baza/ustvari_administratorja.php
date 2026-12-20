@@ -1,10 +1,21 @@
 <?php
 
+/*
+
+if (PHP_SAPI !== 'cli') exit; jo prek brskalnika zaustavi, da je nihče ne more zagnati od zunaj.
+Preveri, ali admin že obstaja. Če obstaja, se ustavi.
+Vpraša za ime, priimek, e-pošto in geslo. stty -echo skrije geslo med tipkanjem.
+Preveri e-pošto (FILTER_VALIDATE_EMAIL) in geslo (najmanj 12 znakov).
+password_hash() zgosti geslo, v bazo pa gre samo hash, nikoli pravo geslo.
+
+*/
+
 if (PHP_SAPI !== 'cli') {
     exit;
 }
 
 require_once __DIR__ . '/../trgovina/model/DBInit.php';
+
 
 $pdo = povezavaBaza();
 

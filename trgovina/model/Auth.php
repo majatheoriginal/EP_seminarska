@@ -5,12 +5,11 @@
 require_once __DIR__ . '/DBInit.php';
 function uporabnikIzCertifikata(): ?array
 {
-    if (($_SERVER['SSL_CLIENT_VERIFY'] ?? '') !== 'SUCCESS') {
+    if (($_SERVER['SSL_CLIENT_VERIFY'] ?? '') !== 'SUCCESS') { //Apache je preveril certifikat brskalnika. Če ni veljaven ali ga ni, uporabnik ni prijavljen.
         return null;
     }
 
-    $certifikat = $_SERVER['SSL_CLIENT_CERT'] ?? '';
-
+    $certifikat = $_SERVER['SSL_CLIENT_CERT'] ?? '';  //Vzame certifikat in izračuna njegov prstni odti
     $odtis = openssl_x509_fingerprint($certifikat, 'sha256');
 
     if ($odtis === false) {
