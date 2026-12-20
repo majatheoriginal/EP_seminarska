@@ -1,4 +1,4 @@
 www/
-trgovina/config.php
+trgovina/config.local.php
 .DS_Store
 __MACOSX/
