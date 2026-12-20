@@ -1,2 +1,4 @@
-<?php
-// [2] Skupna noga, vkljucitev JS.
+<?php // [2] Skupna noga, kasneje tu vključimo JS. ?>
+    </main>
+</body>
+</html>
