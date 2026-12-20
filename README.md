@@ -76,9 +76,85 @@ Seminarska naloga: model spletne prodajalne s spletnim vmesnikom in Android apli
 | A5 | Android: sinhronizacija košarice | 3 % | ⬜ |
 | A6 | Android: pretekli nakupi | 3 % | ⬜ |
  
+## Struktura projekta
+
+```
+EP_seminarska/
+├── apache/ep-trgovina.conf     Apache nastavitve (HTTP, HTTPS, certifikati)        [1]
+├── baza/
+│   ├── shema.sql               tabele                                             [1]
+│   ├── podatki.sql             začetni in testni podatki                          [1+2]
+│   └── ustvari_administratorja.php   CLI skripta za prvega administratorja        [1]
+├── android/                    Android aplikacija                                 [3]
+└── trgovina/                   spletna aplikacija (Document Root)
+    ├── index.php               usmerjevalnik (?stran=...)                         [1+2]
+    ├── config.php              nastavitve baze (privzeto VM)                      [1]
+    ├── config.local.php        lokalne nastavitve, NI v gitu
+    ├── model/                  dostop do baze, brez HTML (uporablja tudi API)
+    │   ├── DBInit.php          povezava PDO                                       [1]
+    │   ├── Auth.php            certifikat X.509, seja stranke                     [1+2]
+    │   ├── ArtikelDB.php, UporabnikDB.php, SlikaDB.php                            [1+2]
+    │   ├── KosaricaDB.php, NarociloDB.php, OcenaDB.php                            [2]
+    │   └── AbstractDB.php                                                         [1]
+    ├── controller/             obdelava zahtevkov
+    │   ├── ArtikelController, UporabnikController, KosaricaController, NarociloController  [2]
+    │   └── AdminController, ProdajalecController                                  [1]
+    ├── view/                   HTML predloge
+    │   ├── ViewHelper.php, layout/ (glava, noga)                                  [2]
+    │   ├── trgovina/           strani za stranko                                  [2]
+    │   ├── admin/, prodajalec/                                                    [1]
+    ├── api/                    REST API (JSON)                                    [3]
+    └── static/                 CSS, JS, slike artiklov                            [2]
+```
+
+Arhitektura sledi vzorcu MVC (vaja 8): `index.php` izbere kontroler, kontroler pokliče model in podatke preda pogledu prek `ViewHelper::render()`.
+
 ## Namestitev
- 
-_Navodila bodo dodana._
+
+### 1. Baza
+```bash
+mysql -u root -p < baza/shema.sql
+```
+Prvi administrator (v terminalu):
+```bash
+php baza/ustvari_administratorja.php
+```
+
+### 2. Nastavitve baze
+`trgovina/config.php` ima privzete vrednosti za VM z vaj (`localhost:3306`, `root` / `ep`) in na VM deluje brez sprememb.
+
+Če imaš drugačno okolje (npr. MAMP na macOS), ustvari `trgovina/config.local.php`, ki ni v gitu, in vpiši samo vrednosti, ki se razlikujejo:
+```php
+<?php
+return [
+    'port'  => 8889,
+    'geslo' => 'root',
+];
+```
+Ključi: `gostitelj`, `port`, `ime_baze`, `uporabnik`, `geslo`.
+
+### 3. Spletni strežnik
+- **VM (vaje):** repozitorij kloniraj v `~/NetBeansProjects/` in odpri `http://localhost/netbeans/EP_seminarska/trgovina/`
+- **Produkcijska postavitev:** `apache/ep-trgovina.conf` kopiraj v `/etc/apache2/sites-available/`, vklopi z `a2ensite` in `systemctl reload apache2`
+- **MAMP:** Document Root nastavi na mapo `trgovina/`
+
+### 4. Uprava
+Administrator in prodajalec dostopata na `https://.../index.php?stran=uprava` z osebnim certifikatom X.509 v brskalniku.
+
+## Pravila za delo
+
+- Vsak dela na svoji veji in jo združi v `main`, ko deluje.
+- V `require` uporabljaj `__DIR__` in točne velike/male črke imen datotek (Linux jih razlikuje).
+- SQL samo v `model/`, s prepared statements. Izpis v pogledih vedno skozi `htmlspecialchars`.
+- Če spremeniš `baza/shema.sql`, obvesti ostale, da bazo ponovno uvozijo.
+
+## Razdelitev dela
+
+| Član | Področje |
+|---|---|
+| [1] | podatkovna baza, Apache, certifikati, administrator, prodajalec |
+| [2] | spletna trgovina: katalog, registracija, prijava stranke, košarica, nakup, naročila, UI |
+| [3] | REST API in Android aplikacija |
  
 ## Avtorji
  
