@@ -1,11 +1,18 @@
 <?php
-// Skupne nastavitve baze (VM z vaj: localhost:3306, root / ep).
-// Če obstaja config.local.php (npr. MAMP), se uporabijo vrednosti iz nje.
+// [1] Nastavitve baze. Privzeto za VM z vaj.
+// Če obstaja config.local.php (npr. MAMP), njene vrednosti prepišejo privzete.
+// config.local.php mora vrniti tabelo z enakimi ključi (samo tiste, ki jih spreminjaš).
+
+$nastavitve = [
+    'gostitelj' => 'localhost',
+    'port'      => 3306,
+    'ime_baze'  => 'EP_trgovina',
+    'uporabnik' => 'root',
+    'geslo'     => 'ep',
+];
 
 if (file_exists(__DIR__ . '/config.local.php')) {
-    require __DIR__ . '/config.local.php';
+    $nastavitve = array_merge($nastavitve, require __DIR__ . '/config.local.php');
 }
 
-defined('DB_DSN')  || define('DB_DSN',  'mysql:host=localhost;port=3306;dbname=EP_trgovina;charset=utf8mb4');
-defined('DB_USER') || define('DB_USER', 'root');
-defined('DB_PASS') || define('DB_PASS', 'ep');
+return $nastavitve;
