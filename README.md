@@ -82,7 +82,7 @@ _Navodila bodo dodana._
  
 ## Avtorji
  
-- Ime Priimek
-- Ime Priimek
-- Ime Priimek
+- Tim Bremec
+- Tomaž Pregel
+- Maja Jazbec
  
