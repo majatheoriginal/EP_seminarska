@@ -5,10 +5,12 @@
 <?php else: ?>
     <ul>
     <?php foreach ($artikli as $a): ?>
-        <li><?= htmlspecialchars($a['naziv']) ?> – <?= number_format($a['cena'], 2, ',', '.') ?> €</li>
+        <li>
+            <a href="index.php?stran=artikel&id=<?= (int) $a['id'] ?>"><?= htmlspecialchars($a['naziv']) ?></a>
+            – <?= number_format($a['cena'], 2, ',', '.') ?> €
+        </li>
         <!-- htmlspecialchars: če bi bila v nazivu HTML koda (npr. oznaka script),
-                 se izpiše kot tekst in se ne izvede (zaščita pred XSS, vaja 4) -->
-                 
+             se izpiše kot tekst in se ne izvede (zaščita pred XSS, vaja 4) -->
     <?php endforeach; ?>
     </ul>
 <?php endif; ?>
