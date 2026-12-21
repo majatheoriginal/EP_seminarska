@@ -7,7 +7,7 @@ require_once __DIR__ . '/../view/ViewHelper.php'; //izris
 class ArtikelController {
 
     // -------------------------------------
-    //prikaz kataloga
+    // prikaz kataloga
     // -------------------------------------
     public static function index() {
         $artikli = ArtikelDB::getAllActive(); //metoda iz modela, vrne vse podatke aktivnih artiklov
@@ -15,7 +15,7 @@ class ArtikelController {
     }
 
     // -------------------------------------
-    //prikaz podrobnosti artikla
+    // prikaz podrobnosti artikla
     // -------------------------------------
     public static function show(int $id) {
         $artikel = ArtikelDB::getById($id); //metoda iz modela : po idju dobim podrobnosti artikla
