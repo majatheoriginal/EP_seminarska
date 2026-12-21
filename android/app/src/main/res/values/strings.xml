@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">EP Trgovina</string>
+    <string name="catalog_title">Katalog</string>
+    <string name="catalog_details_title">Podrobnosti artikla</string>
+    <string name="catalog_sample_data">Vzorčni podatki</string>
+    <string name="catalog_back">Nazaj</string>
+    <string name="catalog_loading">Nalaganje …</string>
+    <string name="catalog_empty">Trenutno ni aktivnih artiklov.</string>
+    <string name="catalog_product_unavailable">Artikel ni več na voljo.</string>
+    <string name="catalog_network_error">Povezava s strežnikom ni uspela. Preveri internetno povezavo.</string>
+    <string name="catalog_server_error">Strežnik je vrnil napako. Poskusi znova.</string>
+    <string name="catalog_retry">Poskusi znova</string>
+</resources>
