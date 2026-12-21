@@ -5,6 +5,7 @@
 session_start(); //zazenemo sejo
 require_once __DIR__ . '/controller/ArtikelController.php';
 require_once __DIR__ . '/controller/AdminController.php'; //nalozi kontroler / razred
+require_once __DIR__ . '/controller/UporabnikController.php'; //nalozi kontroler / razred
 
 $stran = $_GET['stran'] ?? 'katalog'; //pogledam kaksno koncnico ima url- ce je neveljavna vrzemo katalog
 
@@ -20,10 +21,16 @@ switch ($stran) {
         if ($id === false || $id === null) { //ce je false al je null damo da ne obstaja
             ViewHelper::error404(); //sporocilo
         } else {
-            ArtikelController::show((int)$id); //ce obstaja id ga damo v kontroler
+            ArtikelController::show($id); //ce obstaja id ga damo v kontroler
+        }
+        break;
+    case 'registracija':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            UporabnikController::registracija();        // oddan obrazec
+        } else {
+            UporabnikController::registracijaObrazec(); // prvi obisk
         }
         break;
     default:
-        http_response_code(404); //ce ne obstaja stran vrzemo 404
-        echo '404 Stran ne obstaja.'; //sporocilo
+        ViewHelper::error404(); //sporocilo
 }
