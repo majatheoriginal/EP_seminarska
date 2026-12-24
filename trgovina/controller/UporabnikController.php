@@ -79,6 +79,7 @@ class UporabnikController {
     // -------------------------------------
     // prikaz praznega obrazca za prijavo (GET)
     // -------------------------------------
+
     public static function PrijavaObrazec() {
         ViewHelper::render('trgovina/prijava.php', [
             'napake'  => [], // še ni napake
@@ -125,6 +126,7 @@ class UporabnikController {
     // -------------------------------------
     // odjava
     // -------------------------------------
+
     public static function odjava(){
         unset($_SESSION['stranka_id'], $_SESSION['stranka_ime']);
         session_regenerate_id(true);
@@ -137,6 +139,7 @@ class UporabnikController {
     // -------------------------------------
     // prikaz profila prijavljene stranke (GET)
     // -------------------------------------
+
     public static function profilObrazec(int $id) {
             $podatki = UporabnikDB::getProfil($id); // trenutni podatki iz baze (uporabniki + naslovi)
 
@@ -149,6 +152,7 @@ class UporabnikController {
     // -------------------------------------
     // shranjevanje spremenjenih osebnih podatkov (POST)
     // -------------------------------------
+
     public static function profil(int $id) {
             // preberemo polja
             $polja = ['ime', 'priimek', 'eposta', 'ulica', 'hisna_stevilka', 'posta', 'postna_stevilka'];
@@ -191,6 +195,49 @@ class UporabnikController {
             $_SESSION['sporocilo'] = 'Podatki so shranjeni.';
             ViewHelper::redirect('index.php?stran=profil');
         }
+
+    // -------------------------------------
+    // sprememba gesla prijavljene stranke (POST)
+    // -------------------------------------
+    public static function geslo(int $id) {
+        // preberemo polja 
+        $staro = $_POST['staro_geslo'] ?? '';
+        $novo  = $_POST['novo_geslo'] ?? '';
+        $novo2 = $_POST['novo_geslo2'] ?? '';
+
+        // 2. preverjanje
+        $napake = [];
+
+        if (!password_verify($staro, UporabnikDB::getGeslo($id) ?? '')) {
+            $napake[] = 'Trenutno geslo ni pravilno.';
+        }
+
+        if (strlen($novo) < 8) {
+            $napake[] = 'Novo geslo mora imeti vsaj 8 znakov.';
+        }
+
+        if ($novo !== $novo2) {
+            $napake[] = 'Novi gesli se ne ujemata.';
+        }
+
+        if ($novo === $staro) {
+            $napake[] = 'Novo geslo mora biti drugačno od trenutnega.';
+        }
+
+        if (!empty($napake)) {
+            ViewHelper::render('trgovina/profil.php', [
+                'podatki' => UporabnikDB::getProfil($id) ?? [],
+                'napake'  => $napake,
+            ]);
+            return;
+        }
+
+    
+        UporabnikDB::updateGeslo($id, $novo); //shranim geslo
+
+        $_SESSION['sporocilo'] = 'Geslo je spremenjeno.';
+        ViewHelper::redirect('index.php?stran=profil'); //redirect
+    }
 
 
 }

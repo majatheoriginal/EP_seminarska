@@ -56,6 +56,14 @@ switch ($stran) {
             UporabnikController::profilObrazec($strankaId);
         }
         break;
+    case 'geslo':
+                $strankaId = zahtevajStranko();
+        if($_SERVER['REQUEST_METHOD'] === 'POST'){
+            UporabnikController::geslo($strankaId); 
+        }else{
+            ViewHelper::error404();
+        }
+        break;
     default:
         ViewHelper::error404(); //sporocilo
 }
