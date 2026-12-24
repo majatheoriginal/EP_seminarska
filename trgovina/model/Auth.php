@@ -48,3 +48,15 @@ function zahtevajHttps(): void {
     header('Location: ' . $url);
     exit; //ustavimo, da se stran prek HTTP ne izpiše
 }
+
+// vrnemo id prijavljene stranke 
+function zahtevajStranko(): int{
+    zahtevajHttps();
+    if(!isset ($_SESSION["stranka_id"])){
+        $_SESSION["sporocilo"] = "Za to stran se moraš prijaviti";
+        header('Location: index.php?stran=prijava');
+        exit; // ustavimo, da se zaščitena stran ne izpiše
+    }
+
+    return $_SESSION["stranka_id"];
+}

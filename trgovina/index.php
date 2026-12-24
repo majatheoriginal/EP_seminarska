@@ -33,6 +33,29 @@ switch ($stran) {
             UporabnikController::registracijaObrazec(); // prvi obisk
         }
         break;
+    case 'prijava':
+        zahtevajHttps();
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            UporabnikController::prijava();        // oddan obrazec
+        } else {
+            UporabnikController::PrijavaObrazec(); // prvi obisk
+        }
+        break;
+    case 'odjava':
+        if($_SERVER['REQUEST_METHOD'] === 'POST'){
+            UporabnikController::odjava(); 
+        }else{
+            ViewHelper::error404();
+        }
+        break;
+    case 'profil':
+        $strankaId = zahtevajStranko();
+        if($_SERVER['REQUEST_METHOD'] === 'POST'){
+            UporabnikController::profil($strankaId); 
+        }else{
+            UporabnikController::profilObrazec($strankaId);
+        }
+        break;
     default:
         ViewHelper::error404(); //sporocilo
 }

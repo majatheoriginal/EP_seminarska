@@ -75,5 +75,123 @@ class UporabnikController {
         $_SESSION['sporocilo'] = 'Registracija je uspela. Zdaj se lahko prijaviš.';
         ViewHelper::redirect('index.php');
     }
+
+    // -------------------------------------
+    // prikaz praznega obrazca za prijavo (GET)
+    // -------------------------------------
+    public static function PrijavaObrazec() {
+        ViewHelper::render('trgovina/prijava.php', [
+            'napake'  => [], // še ni napake
+            'podatki' => [], // polja so prazna
+        ]);
+    }
+
+
+    // -------------------------------------
+    // obdelava oddanega obrazca za prijavo (POST)
+    // -------------------------------------
+
+    public static function prijava() {
+        //preberemo podatke
+        $eposta = trim($_POST['eposta'] ?? '');
+        $geslo  = $_POST['geslo'] ?? '';
+
+        //  poiščemo stranko po e-pošti (tabela ali null)
+        $uporabnik = UporabnikDB::getByEposta($eposta);
+
+        // ce je upornik null alpa ce geslo ni pravo alpa ce ni akiven damo napako
+        if ($uporabnik === null
+            || !password_verify($geslo, $uporabnik['zgosceno_geslo'])
+            || !$uporabnik['aktiven']) {
+            ViewHelper::render('trgovina/prijava.php', [
+                'napake'  => ['Napačna e-pošta ali geslo.'], 
+                'podatki' => ['eposta' => $eposta],          
+            ]);
+            return;
+        }
+
+        // nova ID seje (zaščita pred session fixation): piskotek
+        session_regenerate_id(true); 
+
+        // sejo shranimo, kdo je prijavljen
+        $_SESSION['stranka_id']  = (int) $uporabnik['id'];
+        $_SESSION['stranka_ime'] = $uporabnik['ime']; // za pozdrav v navigaciji
+
+        // preusmeritev na katalog (POST-Redirect-GET)
+        $_SESSION['sporocilo'] = 'Prijava je uspela.';
+        ViewHelper::redirect('index.php'); //redirect na zacetno stran
+    }
+
+    // -------------------------------------
+    // odjava
+    // -------------------------------------
+    public static function odjava(){
+        unset($_SESSION['stranka_id'], $_SESSION['stranka_ime']);
+        session_regenerate_id(true);
+        
+        $_SESSION['sporocilo'] = 'Odjava je uspela.';
+        ViewHelper::redirect('index.php'); 
+    }
+
+
+    // -------------------------------------
+    // prikaz profila prijavljene stranke (GET)
+    // -------------------------------------
+    public static function profilObrazec(int $id) {
+            $podatki = UporabnikDB::getProfil($id); // trenutni podatki iz baze (uporabniki + naslovi)
+
+            ViewHelper::render('trgovina/profil.php', [
+                'podatki' => $podatki ?? [], // če naslova ni, pokažemo prazna polja
+                'napake'  => [],
+            ]);
+        }
+
+    // -------------------------------------
+    // shranjevanje spremenjenih osebnih podatkov (POST)
+    // -------------------------------------
+    public static function profil(int $id) {
+            // preberemo polja
+            $polja = ['ime', 'priimek', 'eposta', 'ulica', 'hisna_stevilka', 'posta', 'postna_stevilka'];
+            $podatki = [];
+            foreach ($polja as $polje) {
+                $podatki[$polje] = trim($_POST[$polje] ?? '');
+            }
+
+            // preverjanje
+            $napake = [];
+            foreach ($podatki as $vrednost) {
+                if ($vrednost === '') { //ce so vsa polja izpolnjena
+                    $napake[] = 'Izpolni vsa polja.';
+                    break;
+                }
+            }
+            if ($podatki['eposta'] !== '' && !filter_var($podatki['eposta'], FILTER_VALIDATE_EMAIL)) {
+                $napake[] = 'E-pošta ni veljavna.';
+            }
+
+            // e-pošto ima lahko samo ena stranka
+            if (empty($napake) && UporabnikDB::emailExist($podatki['eposta'], $id)) {
+                $napake[] = 'Ta e-pošta je že registrirana.';
+            }
+
+            // 3. napake: obrazec ponovno z vpisanimi (še ne shranjenimi) podatki
+            if (!empty($napake)) {
+                ViewHelper::render('trgovina/profil.php', ['podatki' => $podatki, 'napake' => $napake]);
+                return;
+            }
+
+            // 4. shranimo (uporabniki + naslovi v transakciji)
+            UporabnikDB::updateProfil($id, $podatki['ime'], $podatki['priimek'], $podatki['eposta'],
+                $podatki['ulica'], $podatki['hisna_stevilka'], $podatki['posta'], $podatki['postna_stevilka']);
+
+            // 5. novo ime tudi v navigaciji
+            $_SESSION['stranka_ime'] = $podatki['ime'];
+
+            // 6. POST-Redirect-GET
+            $_SESSION['sporocilo'] = 'Podatki so shranjeni.';
+            ViewHelper::redirect('index.php?stran=profil');
+        }
+
+
 }
  
