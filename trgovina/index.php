@@ -6,6 +6,7 @@ session_start(); //zazenemo sejo
 require_once __DIR__ . '/controller/ArtikelController.php';
 require_once __DIR__ . '/controller/AdminController.php'; //nalozi kontroler / razred
 require_once __DIR__ . '/controller/UporabnikController.php'; //nalozi kontroler / razred
+require_once __DIR__ . '/model/Auth.php'; //za https
 
 $stran = $_GET['stran'] ?? 'katalog'; //pogledam kaksno koncnico ima url- ce je neveljavna vrzemo katalog
 
@@ -25,6 +26,7 @@ switch ($stran) {
         }
         break;
     case 'registracija':
+        zahtevajHttps();
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             UporabnikController::registracija();        // oddan obrazec
         } else {

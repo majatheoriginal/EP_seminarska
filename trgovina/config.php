@@ -9,6 +9,7 @@ $nastavitve = [
     'ime_baze'  => 'EP_trgovina',
     'uporabnik' => 'root',
     'geslo'     => 'ep',
+    'zahtevaj_https' => true,
 ];
 
 if (file_exists(__DIR__ . '/config.local.php')) {

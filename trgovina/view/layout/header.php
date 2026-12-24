@@ -8,3 +8,7 @@
 <body>
     <nav><a href="index.php">Katalog</a></nav>
     <main>
+        <?php if (isset($_SESSION['sporocilo'])): ?>
+    <p class="sporocilo"><?= htmlspecialchars($_SESSION['sporocilo']) ?></p>
+    <?php unset($_SESSION['sporocilo']); // izbrišemo, da se pokaže samo enkrat ?>
+<?php endif; ?>
