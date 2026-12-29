@@ -33,7 +33,7 @@ class NarociloController{
         }
 
         $_SESSION['sporocilo'] = 'Hvala za nakup! Naročilo št. ' . $narociloId . ' je oddano.';
-        ViewHelper::redirect('index.php');   //TODO: podrobnosti
+        ViewHelper::redirect('index.php?stran=narocilo&id=' . $narociloId);
     }
 
     //pregled preteklih akupov: od prjavljene stranke
@@ -49,13 +49,13 @@ class NarociloController{
         $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT); //stevilka iz url
         $narocilo = $id ? NarociloDB::getNarocilo($id, $strankaId) : null; //tocno naoroile stranke z tem idjem --> ce id ne ostaja daj nakapo pole naprej
 
-        if ($id == null){
+        if ($narocilo === null){
             ViewHelper::error404();
             return;
         }
 
         ViewHelper::render('trgovina/narocilo.php', [
-            'narocila' => $narocilo,
+            'narocilo' => $narocilo,
             'postavke' => NarociloDB::getPostavke($id)
         ]);
 
