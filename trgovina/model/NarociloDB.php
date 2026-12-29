@@ -45,4 +45,51 @@ class NarociloDB {
             throw $e;
         }
     }
+
+
+    //get seznam vseh narocil stranke
+    public static function getNarocilaStranke(int $strankaId){
+        $db = DBInit::getInstance();
+        $stmt = $db->prepare("SELECT n.id, n.datum_oddaje, n.status,
+                             SUM(p.kolicina * p.cena_enote) AS skupaj
+                      FROM narocila n
+                      JOIN postavke_narocil p ON p.narocilo_id = n.id
+                      WHERE n.stranka_id = :stranka
+                      GROUP BY n.id, n.datum_oddaje, n.status
+                      ORDER BY n.datum_oddaje DESC");
+
+        $stmt->bindValue(':stranka', $strankaId, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(); // seznam vrstic 
+    }
+
+    // kaj je narocilo get, id in datum odddaje, status 
+    public static function getNarocilo(int $narociloId, int $strankaId): ?array{
+        $db = DBInit::getInstance();
+        $stmt = $db->prepare("SELECT id, datum_oddaje, status FROM narocila 
+                            WHERE id = :id AND stranka_id = :stranka ");
+
+        $stmt->bindValue(':stranka', $strankaId, PDO::PARAM_INT);
+        $stmt->bindValue(':id', $narociloId, PDO::PARAM_INT);
+
+        $stmt->execute();
+
+        $narocilo = $stmt->fetch();
+        return $narocilo ?: null; //ce ga ni vrni null
+    }    
+
+    // kateri arktikli so v narocilu? : naziv, kolicina, cena enota
+    public static function getPostavke(int $narociloId): array{
+        $db = DBInit::getInstance();
+        $stmt = $db->prepare("SELECT p.artikel_id, a.naziv, p.kolicina, p.cena_enote FROM postavke_narocil p
+                                    JOIN artikli a ON a.id = p.artikel_id
+                                    WHERE p.narocilo_id = :id");
+
+        $stmt->bindValue(':id', $narociloId, PDO::PARAM_INT);
+
+        $stmt->execute();
+
+        return $stmt->fetchAll();        
+    } 
 }

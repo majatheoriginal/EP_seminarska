@@ -81,6 +81,16 @@ switch ($stran) {
         } else {
             ViewHelper::error404();                   
         }
+        break;
+    case 'narocilo':
+        $strankaId = zahtevajStranko();
+        NarociloController::podrobnosti($strankaId);                   
+        break; 
+    case 'narocila':
+        $strankaId = zahtevajStranko();
+        NarociloController::seznam($strankaId);   
+        break;
+
             
     case 'kosarica-dodaj':
     case 'kosarica-kolicina':
