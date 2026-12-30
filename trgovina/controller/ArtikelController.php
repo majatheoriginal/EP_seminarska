@@ -3,6 +3,7 @@
 // vrasamo model za podatke - prejme zahtevek iz kontrolerja in vrne podatke iz baze
 require_once __DIR__ . '/../model/ArtikelDB.php'; //model
 require_once __DIR__ . '/../view/ViewHelper.php'; //izris
+require_once __DIR__ . '/../model/OcenaDB.php';
 
 class ArtikelController {
 
@@ -16,12 +17,12 @@ class ArtikelController {
         if ($beseda === '') {
             $artikli = ArtikelDB::getAllActive();      // vsi aktivni artikli
         } else {
-            $artikli = ArtikelDB::iskanje($beseda);    // iskanje 
+            $artikli = ArtikelDB::iskanje($beseda);   // iskanje 
         }
 
         ViewHelper::render('trgovina/katalog.php', [
             'artikli' => $artikli,
-            'isci'    => $beseda,                      // da polje ostane izpolnjeno
+            'isci'    => $beseda,      
         ]);
     }
 
@@ -30,10 +31,14 @@ class ArtikelController {
     // -------------------------------------
     public static function show(int $id) {
         $artikel = ArtikelDB::getById($id); //metoda iz modela : po idju dobim podrobnosti artikla
+
+
         if ($artikel === null) { //če artikla ni
             ViewHelper::error404(); //prikaz strani 404 --> ne obstaja
         } else {
-            ViewHelper::render('trgovina/artikel.php', ['artikel' => $artikel]); //prikaz podrobnosti artikla: html
+            $ocena =  OcenaDB::getPovprecje($id);
+            ViewHelper::render('trgovina/artikel.php', ['artikel' => $artikel, 
+                                                        'ocena' => $ocena]); //prikaz podrobnosti artikla in ocene > html
         }   
     }
 

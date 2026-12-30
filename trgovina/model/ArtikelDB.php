@@ -33,11 +33,11 @@ class ArtikelDB {
         $db = DBInit::getInstance(); //vzamem povezavo
 
         try{ //ko sm probla +* -kapa se jesesulo zato trycatch
-        $stmt = $db->prepare("SELECT id, naziv, cena FROM artikli WHERE MATCH(naziv, opis) AGAINST(:beseda IN BOOLEAN MODE) AND aktiven = 1"); //aktivn, MATCH AGAINS vrne binarno iskanje
+        $stmt = $db->prepare("SELECT id, naziv, cena FROM artikli WHERE MATCH(naziv, opis) AGAINST(:beseda IN BOOLEAN MODE) AND aktiven = 1"); //aktivn, MATCH AGAINS in boolean! gledamo naziv pa opis!
         $stmt->bindValue(':beseda', $beseda, PDO::PARAM_STR); 
         $stmt->execute(); //izvedem poizvedbo
                } catch (PDOException $e) {
-            return [];   // nepravilen iskalni niz (npr. "+* -kapa") → ni zadetkov, stran se ne sesuje
+            return [];  //vrnemo kr prazn seznam bo bralo kot da ni zadetkou (!$artikli)
         }
         return $stmt->fetchAll();       
     }

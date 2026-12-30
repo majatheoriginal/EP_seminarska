@@ -5,6 +5,16 @@
 
 <p><?= nl2br(htmlspecialchars($artikel['opis'])) ?></p> <!-- najprej htmlspecialchars, nato nl2br -->
 
+<!-- ocena -->
+<?php if ($ocena['stevilo'] == 0): ?>
+    <p>Ocena: izdelek še ni ocenjen</p>
+<?php else: ?>
+    <p>Ocena: <?= number_format($ocena['povprecje'], 1, ',') ?> / 5 <!-- zapise se na eno decimalno mesto -->
+
+       (<?= $ocena['stevilo'] ?> ocen)</p>
+<?php endif; ?>
+
+
 <p>Cena: <strong><?= number_format($artikel['cena'], 2, ',', '.') ?> €</strong></p> <!-- enak zapis cene kot v katalogu: 15,99 € -->
 
 <?php if (isset($_SESSION['stranka_id'])): // samo prijavljena stranka ima košarico ?>
