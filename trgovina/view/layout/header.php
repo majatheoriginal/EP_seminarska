@@ -3,6 +3,7 @@
 <html lang="sl">
 <head>
     <meta charset="utf-8">
+    <link rel="stylesheet" href = "static/css/style.css" >
     <title>Spletna trgovina</title>
 </head>
 <body>
