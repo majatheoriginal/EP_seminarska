@@ -112,3 +112,16 @@
     <?php endif; ?>
 
 </form>
+<?php if ($prijavljen): ?>
+
+    <hr>
+
+    <a href="?stran=uprava&del=<?= $uporabnik['vloga'] === 'administrator' ? 'prodajalci' : 'artikli' ?>">
+
+        <?= $uporabnik['vloga'] === 'administrator'
+            ? 'Upravljanje prodajalcev'
+            : 'Artikli, stranke in narocila' ?>
+
+    </a>
+
+<?php endif; ?>

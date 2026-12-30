@@ -29,6 +29,10 @@ class AdminController {
         $napaka = '';
         $profil = $uporabnik;
 
+        if ($prijavljen && isset($_GET["del"])) {
+            require __DIR__ . "/Poslovanje.php";
+            return;
+        }
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             // Preverjanje CSRF žetona
