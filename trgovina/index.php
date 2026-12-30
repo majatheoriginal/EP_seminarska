@@ -6,6 +6,8 @@ session_start(); //zazenemo sejo
 require_once __DIR__ . '/controller/ArtikelController.php';
 require_once __DIR__ . '/controller/AdminController.php'; //nalozi kontroler / razred
 require_once __DIR__ . '/controller/UporabnikController.php'; //nalozi kontroler / razred
+require_once __DIR__ . '/controller/KosaricaController.php'; //kosarica
+require_once __DIR__ . '/controller/NarociloController.php'; // narocilo n predracun
 require_once __DIR__ . '/model/Auth.php'; //za https
 
 $stran = $_GET['stran'] ?? 'katalog'; //pogledam kaksno koncnico ima url- ce je neveljavna vrzemo katalog
@@ -57,11 +59,52 @@ switch ($stran) {
         }
         break;
     case 'geslo':
-                $strankaId = zahtevajStranko();
+        $strankaId = zahtevajStranko();
         if($_SERVER['REQUEST_METHOD'] === 'POST'){
             UporabnikController::geslo($strankaId); 
         }else{
             ViewHelper::error404();
+        }
+        break;
+    case 'kosarica':
+        $strankaId = zahtevajStranko(); // HTTPS + prijavljena stranka
+        KosaricaController::prikaz($strankaId);
+        break;
+    case 'predracun': 
+        $strankaId = zahtevajStranko(); 
+        NarociloController::predracun($strankaId);
+        break;
+    case 'nakup':
+        $strankaId = zahtevajStranko();
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            NarociloController::nakup($strankaId);   // gumb 
+        } else {
+            ViewHelper::error404();                   
+        }
+        break;
+    case 'narocilo':
+        $strankaId = zahtevajStranko();
+        NarociloController::podrobnosti($strankaId);                   
+        break; 
+    case 'narocila':
+        $strankaId = zahtevajStranko();
+        NarociloController::seznam($strankaId);   
+        break;
+
+            
+    case 'kosarica-dodaj':
+    case 'kosarica-kolicina':
+    case 'kosarica-odstrani':
+        // tri akcije, ki spremenijo košarico: samo POST
+        $strankaId = zahtevajStranko();
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            ViewHelper::error404();
+        } elseif ($stran === 'kosarica-dodaj') {
+            KosaricaController::dodaj($strankaId);
+        } elseif ($stran === 'kosarica-kolicina') {
+            KosaricaController::kolicina($strankaId);
+        } else {
+            KosaricaController::odstrani($strankaId);
         }
         break;
     default:
