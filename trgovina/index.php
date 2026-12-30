@@ -90,7 +90,10 @@ switch ($stran) {
         $strankaId = zahtevajStranko();
         NarociloController::seznam($strankaId);   
         break;
-
+    case 'oceni':
+        $strankaId = zahtevajStranko();
+        ArtikelController::oceni($strankaId);
+        break;
             
     case 'kosarica-dodaj':
     case 'kosarica-kolicina':

@@ -24,7 +24,7 @@
     </nav>
 
     <main>
-        <?php if (isset($_SESSION['sporocilo'])): ?>
+        <?php if (isset($_SESSION['sporocilo'])): ?> <!-- sporocila ki pridjjo iz controllerja -->
             <p class="sporocilo"><?= htmlspecialchars($_SESSION['sporocilo']) ?></p>
             <?php unset($_SESSION['sporocilo']); // izbrišemo, da se pokaže samo enkrat ?>
         <?php endif; ?>

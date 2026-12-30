@@ -42,4 +42,19 @@ class ArtikelController {
         }   
     }
 
+    public static function oceni(int $strankaId){
+        $artikelId = filter_input(INPUT_POST, 'artikel_id', FILTER_VALIDATE_INT);
+        $ocena = filter_input(INPUT_POST, 'ocena', FILTER_VALIDATE_INT,  ['options' => ['min_range' => 1, 'max_range' => 5]]); //preberem iz post na formi od 1 -5 ocena
+
+        if (!$artikelId || !$ocena || ArtikelDB::getById($artikelId) === null) {
+            ViewHelper::error404();
+            return;
+        }else{
+            OcenaDB::oceni($strankaId, $ocena, $artikelId);
+            $_SESSION['sporocilo'] = 'Hvala za oceno!';
+            ViewHelper::redirect('index.php?stran=artikel&id=' . $artikelId);
+        }
+        
+    }
+
 }

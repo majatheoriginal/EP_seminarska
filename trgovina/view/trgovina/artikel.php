@@ -28,6 +28,21 @@
 
         <button type="submit">Dodaj v košarico</button>
     </form>
+    <form method="post" action="index.php?stran=oceni">
+        <!-- artikel id-->
+        <input type="hidden" name="artikel_id" value="<?= (int) $artikel['id'] ?>">
+        <label for="ocena">Tvoja ocena</label>
+        <select id="ocena" name = "ocena">
+            <option value = "1">1</option>
+            <option value = "2">2</option>
+            <option value = "3">3</option>
+            <option value = "4">4</option>
+            <option value = "5">5</option>
+        </select>
+
+
+        <button type="submit">Oceni</button>
+    </form>
 <?php else: // anonimni odjemalec ?>
     <p><a href="index.php?stran=prijava">Za nakup se prijavi</a></p>
 <?php endif; ?>
