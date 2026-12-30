@@ -7,11 +7,22 @@ require_once __DIR__ . '/../view/ViewHelper.php'; //izris
 class ArtikelController {
 
     // -------------------------------------
-    // prikaz kataloga
+    // prikaz kataloga in prikaz le dolocenih iskanih besed berem iz url
     // -------------------------------------
     public static function index() {
-        $artikli = ArtikelDB::getAllActive(); //metoda iz modela, vrne vse podatke aktivnih artiklov
-        ViewHelper::render('trgovina/katalog.php', ['artikli' => $artikli]); //iris in katere podatke damo
+        // iz URL isci=majica, ce ni prazn nic
+        $beseda = trim($_GET['isci'] ?? '');
+
+        if ($beseda === '') {
+            $artikli = ArtikelDB::getAllActive();      // vsi aktivni artikli
+        } else {
+            $artikli = ArtikelDB::iskanje($beseda);    // iskanje 
+        }
+
+        ViewHelper::render('trgovina/katalog.php', [
+            'artikli' => $artikli,
+            'isci'    => $beseda,                      // da polje ostane izpolnjeno
+        ]);
     }
 
     // -------------------------------------
@@ -25,4 +36,5 @@ class ArtikelController {
             ViewHelper::render('trgovina/artikel.php', ['artikel' => $artikel]); //prikaz podrobnosti artikla: html
         }   
     }
+
 }
