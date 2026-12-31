@@ -50,6 +50,8 @@ Seminarska naloga: model spletne prodajalne s spletnim vmesnikom in Android apli
 - **Potrjeno**: prodajalec ga je potrdil
 - **Preklicano**: prodajalec ga je preklical
 - **Stornirano**: potrjeno naročilo, ki je bilo naknadno stornirano
+Končni Android projekt je v mapi `EPProjektSTrgovina/`. [Navodila za zagon](EPProjektSTrgovina/README.md).
+
 ## Ostale zahteve
  
 - [ ] Lastna certifikatna agencija in strežniško potrdilo v Apachu
@@ -69,12 +71,12 @@ Seminarska naloga: model spletne prodajalne s spletnim vmesnikom in Android apli
 | UI2 | Slike artiklov (več slik na artikel) | 7 % | ⬜ |
 | UI3 | Iskanje z binarnimi operatorji | 3 % | ⬜ |
 | UI4 | Ocenjevanje artiklov | 4 % | ⬜ |
-| A1 | Android: prijava in odjava | 5 % | ⬜ |
-| A2 | Android: pregled in urejanje profila | 5 % | ⬜ |
+| A1 | Android: prijava in odjava | 5 % | ✅ |
+| A2 | Android: pregled in urejanje profila | 5 % | ✅ |
 | A3 | Android: prikaz slik artiklov | 3 % | ⬜ |
-| A4 | Android: košarica in nakup | 7 % | ⬜ |
+| A4 | Android: košarica in nakup | 7 % | ✅ |
 | A5 | Android: sinhronizacija košarice | 3 % | ⬜ |
-| A6 | Android: pretekli nakupi | 3 % | ⬜ |
+| A6 | Android: pretekli nakupi | 3 % | ✅ |
  
 ## Struktura projekta
 
