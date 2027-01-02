@@ -5,6 +5,14 @@ require_once __DIR__ . '/DBInit.php'; //povezava na bazo iz DBInit.php
 
 class UporabnikDB {
 
+    public static function preveriPrijavo(string $eposta, string $geslo): ?array {
+        $stranka = self::getByEposta(trim($eposta));
+        if (!$stranka || !password_verify($geslo, $stranka['zgosceno_geslo']) || !$stranka['aktiven']) {
+            return null;
+        }
+        return ['id' => (int) $stranka['id'], 'ime' => $stranka['ime']];
+    }
+
     // -------------------------------------
     // ali e-pošta že obstaja; $razenId = id stranke, ki jo izpustimo (za profil)
     // -------------------------------------
@@ -77,14 +85,15 @@ class UporabnikDB {
     // -------------------------------------
     // vrne osebne podatke in naslov stranke (za profil)
     // -------------------------------------
-    public static function getProfil(int $id): ?array {
+    public static function getProfil(int $id, bool $samoAktivnaStranka = false): ?array {
         $db = DBInit::getInstance(); //vzamem povezavo
 
         // JOIN: podatki iz uporabniki + naslov iz naslovi v eni vrstici
+        $pogoj = $samoAktivnaStranka ? " AND u.vloga = 'stranka' AND u.aktiven = 1" : '';
         $stmt = $db->prepare("SELECT u.ime, u.priimek, u.eposta, n.ulica, n.hisna_stevilka, n.posta, n.postna_stevilka
                               FROM uporabniki u
                               JOIN naslovi n ON n.uporabnik_id = u.id
-                              WHERE u.id = :id");
+                              WHERE u.id = :id" . $pogoj);
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
 
@@ -95,12 +104,22 @@ class UporabnikDB {
     // -------------------------------------
     // posodobitev osebnih podatkov in naslova stranke (v transakciji)
     // -------------------------------------
-    public static function updateProfil(int $id, string $ime, string $priimek, string $eposta, string $ulica, string $hisnaSt, string $posta, string $postnaSt): void {
+    public static function updateProfil(int $id, string $ime, string $priimek, string $eposta, string $ulica, string $hisnaSt, string $posta, string $postnaSt, bool $samoAktivnaStranka = false): bool {
         $db = DBInit::getInstance();
 
         $db->beginTransaction(); // obe tabeli ali nobena
 
         try {
+            if ($samoAktivnaStranka) {
+                $zaklep = $db->prepare("SELECT id FROM uporabniki
+                    WHERE id = :id AND vloga = 'stranka' AND aktiven = 1 FOR UPDATE");
+                $zaklep->execute([':id' => $id]);
+                if ($zaklep->fetchColumn() === false) {
+                    $db->rollBack();
+                    return false;
+                }
+            }
+
             // 1. tabela uporabniki: samo vrstica te stranke
             $stmt = $db->prepare("UPDATE uporabniki SET ime = :ime, priimek = :priimek, eposta = :eposta WHERE id = :id");
             $stmt->execute([
@@ -121,6 +140,7 @@ class UporabnikDB {
             ]);
 
             $db->commit(); // ko oba UPDATE uspeta, shranimo
+            return true;
         } catch (Exception $e) {
             $db->rollBack(); // prekliči transakcijo
             throw $e;        // napako pošljemo naprej kontrolerju
@@ -144,15 +164,20 @@ class UporabnikDB {
     // -------------------------------------
     // shrani novo geslo stranke (zgoščeno)
     // -------------------------------------
-    public static function updateGeslo(int $id, string $novoGeslo): void {
+    public static function updateGeslo(int $id, string $novoGeslo, ?string $trenutnaZgoscenaVrednost = null): bool {
         $db = DBInit::getInstance();
-
-        // en sam UPDATE je že sam po sebi "vse ali nič", transakcija ni potrebna
-        $stmt = $db->prepare("UPDATE uporabniki SET zgosceno_geslo = :geslo WHERE id = :id");
-        $stmt->execute([
-            ':geslo' => password_hash($novoGeslo, PASSWORD_DEFAULT), // nikoli ne shranimo gesla kot tekst
-            ':id'    => $id,                                         // samo vrstica te stranke
-        ]);
+        $sql = "UPDATE uporabniki SET zgosceno_geslo = :geslo WHERE id = :id";
+        $parametri = [
+            ':geslo' => password_hash($novoGeslo, PASSWORD_DEFAULT),
+            ':id' => $id,
+        ];
+        if ($trenutnaZgoscenaVrednost !== null) {
+            $sql .= " AND vloga = 'stranka' AND aktiven = 1 AND BINARY zgosceno_geslo = :trenutno";
+            $parametri[':trenutno'] = $trenutnaZgoscenaVrednost;
+        }
+        $stmt = $db->prepare($sql);
+        $stmt->execute($parametri);
+        return $stmt->rowCount() === 1;
     }
     
 }

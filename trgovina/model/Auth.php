@@ -58,5 +58,12 @@ function zahtevajStranko(): int{
         exit; // ustavimo, da se zaščitena stran ne izpiše
     }
 
+    $s = DBInit::getInstance()->prepare("SELECT 1 FROM uporabniki WHERE id=? AND aktiven=1 AND vloga=?");
+    $s->execute([$_SESSION["stranka_id"], "stranka"]);
+    if (!$s->fetchColumn()) {
+        unset($_SESSION["stranka_id"], $_SESSION["stranka_ime"]);
+        http_response_code(403);
+        exit("Racun ni aktiven.");
+    }
     return $_SESSION["stranka_id"];
 }

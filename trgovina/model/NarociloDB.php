@@ -11,12 +11,12 @@ class NarociloDB {
 
         try {
             // ali je v košarici kaj (samo aktivni artikli)?
-            $stmt = $db->prepare("SELECT COUNT(*)
+            $stmt = $db->prepare("SELECT k.artikel_id
                                   FROM kosarica k
                                   JOIN artikli a ON a.id = k.artikel_id
-                                  WHERE k.stranka_id = :stranka AND a.aktiven = 1");
+                                  WHERE k.stranka_id = :stranka AND a.aktiven = 1 FOR UPDATE");
             $stmt->execute([':stranka' => $strankaId]);
-            if ($stmt->fetchColumn() == 0) {
+            if ($stmt->fetchColumn() === false) {
                 $db->rollBack();
                 return null;
             }

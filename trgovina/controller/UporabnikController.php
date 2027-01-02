@@ -97,13 +97,8 @@ class UporabnikController {
         $eposta = trim($_POST['eposta'] ?? '');
         $geslo  = $_POST['geslo'] ?? '';
 
-        //  poiščemo stranko po e-pošti (tabela ali null)
-        $uporabnik = UporabnikDB::getByEposta($eposta);
-
-        // ce je upornik null alpa ce geslo ni pravo alpa ce ni akiven damo napako
-        if ($uporabnik === null
-            || !password_verify($geslo, $uporabnik['zgosceno_geslo'])
-            || !$uporabnik['aktiven']) {
+        $uporabnik = UporabnikDB::preveriPrijavo($eposta, $geslo);
+        if ($uporabnik === null) {
             ViewHelper::render('trgovina/prijava.php', [
                 'napake'  => ['Napačna e-pošta ali geslo.'], 
                 'podatki' => ['eposta' => $eposta],          
